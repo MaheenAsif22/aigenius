@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralVault — AI Services Authentication Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- 1. LOGIN VIEW -->
+    <div id="login-view" class="view-container active">
+      <div class="login-card">
+        <header class="login-header">
+          <div class="logo-area center">
+            <span class="logo-icon">🧠</span>
+            <h1>NeuralVault</h1>
+          </div>
+          <p class="tagline">Sign in to access secure machine learning models</p>
+        </header>
+
+        <form id="login-form" onsubmit="handleFormLogin(event)">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required placeholder="name@neuralvault.io" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <div class="form-error" id="login-error-message" style="display: none;"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Sign In</button>
+        </form>
+
+        <div class="login-divider">
+          <span>Or Quick Login With</span>
+        </div>
+
+        <div class="quick-login-grid">
+          <button class="quick-login-btn admin-btn" onclick="quickFillAndLogin('admin@neuralvault.io', 'NVAdmin#2024')">
+            <span class="role-dot admin"></span> Admin
+          </button>
+          <button class="quick-login-btn premium-btn" onclick="quickFillAndLogin('alex@neuralvault.io', 'NVPremium#2024')">
+            <span class="role-dot premium"></span> Premium
+          </button>
+          <button class="quick-login-btn free-btn" onclick="quickFillAndLogin('jordan@neuralvault.io', 'NVFree#2024')">
+            <span class="role-dot free"></span> Free User
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. DASHBOARD VIEW (Hidden until auth success) -->
+    <div id="dashboard-view" class="view-container">
+      <header class="app-header">
+        <div class="header-main">
+          <div class="logo-area">
+            <span class="logo-icon">🧠</span>
+            <h1>NeuralVault</h1>
+            <span class="badge">API Security Portal</span>
+          </div>
+          <div class="user-profile-widget">
+            <div class="profile-info">
+              <span class="profile-email" id="header-user-email">user@neuralvault.io</span>
+              <span class="profile-role" id="header-user-role">Role</span>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="logout()">🔒 Sign Out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <!-- Left Column: Session State -->
+        <section class="panel control-panel">
+          <div class="panel-header">
+            <h2>🛡️ Session Security Token Info</h2>
+          </div>
+          <div class="session-box">
+            <div class="session-row">
+              <span class="session-label">Email:</span>
+              <span class="session-value" id="session-email">loading...</span>
+            </div>
+            <div class="session-row">
+              <span class="session-label">Assigned Role:</span>
+              <span class="session-value" id="session-role">loading...</span>
+            </div>
+            <div class="session-row token-row">
+              <span class="session-label">Access Token (In Memory JWT):</span>
+              <div class="token-wrapper">
+                <span class="session-value code-font" id="session-token">loading...</span>
+                <button class="btn btn-tiny" onclick="copyToken()" id="copy-token-btn">Copy</button>
+              </div>
+            </div>
+            <div class="session-row">
+              <span class="session-label">Refresh Token:</span>
+              <span class="session-value info-color">Stored in HTTPOnly Cookie (Secure)</span>
+            </div>
+          </div>
+
+          <div class="token-rotation-box">
+            <h3>Token rotation simulator</h3>
+            <p class="panel-desc text-xs">Force token refresh rotation using the HTTPOnly cookie whitelist:</p>
+            <button class="btn btn-secondary btn-block mt-2" onclick="refreshToken()">🔄 Force Access Token Refresh</button>
+          </div>
+        </section>
+
+        <!-- Right Column: API Playground -->
+        <section class="panel playground-panel">
+          <div class="panel-header">
+            <h2>🎨 Model API Access Gates</h2>
+          </div>
+          <p class="panel-desc">Test your role's access permissions against the RBAC route gates:</p>
+
+          <div class="action-grid">
+            <!-- Action 1: Basic Model -->
+            <div class="action-item">
+              <div class="action-info">
+                <div class="action-meta">
+                  <span class="method get">GET</span>
+                  <span class="route">/api/models/basic</span>
+                </div>
+                <h3>Basic NLP Model</h3>
+                <p>Simple text output. Accessible by: <strong>Free, Premium, Admin</strong>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="callApi('basic', 'GET')">Call Model</button>
+            </div>
+
+            <!-- Action 2: Premium Model -->
+            <div class="action-item">
+              <div class="action-info">
+                <div class="action-meta">
+                  <span class="method post">POST</span>
+                  <span class="route">/api/models/advanced</span>
+                </div>
+                <h3>Advanced reasoning Model</h3>
+                <p>High-tier generation. Restricted to: <strong>Premium, Admin</strong>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="callApi('advanced', 'POST')">Call Model</button>
+            </div>
+
+            <!-- Action 3: Purge Cache -->
+            <div class="action-item">
+              <div class="action-info">
+                <div class="action-meta">
+                  <span class="method delete">DELETE</span>
+                  <span class="route">/api/models/cache</span>
+                </div>
+                <h3>Clear System Cache</h3>
+                <p>System configuration reset. Restricted strictly to: <strong>Admin only</strong>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="callApi('cache', 'DELETE')">Clear Cache</button>
+            </div>
+          </div>
+
+          <div class="console-box">
+            <div class="console-header">
+              <span>🖥️ API Response Terminal</span>
+              <span class="console-status-badge" id="console-status">Ready</span>
+            </div>
+            <pre class="console-body code-font" id="console-output">// Server responses will populate here...</pre>
+          </div>
+        </section>
+      </main>
+
+      <!-- Logging Feed -->
+      <section class="panel logs-panel">
+        <div class="panel-header">
+          <h2>📜 Live Traffic Inspection Logs</h2>
+          <button class="btn btn-tiny" onclick="clearLogs()">Clear Logs</button>
+        </div>
+        <div class="logs-container" id="logs-container">
+          <div class="log-entry system-log">Dashboard session loaded. Ready to inspect HTTP request/response payloads.</div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
